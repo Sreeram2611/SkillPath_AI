@@ -1,0 +1,93 @@
+# SkillPath AI - Developer & Deployment Guide
+
+This guide details instructions for setting up, testing, optimizing, and deploying the **SkillPath AI** platform.
+
+---
+
+## 1. Local Database Setup (MySQL & Prisma)
+
+SkillPath AI is configured to target a local MySQL database instance using **Prisma ORM**.
+
+### Step A: Configure Connection Credentials
+Open the `backend/.env` file and verify or modify the `DATABASE_URL` line:
+```env
+DATABASE_URL="mysql://<USERNAME>:<PASSWORD>@localhost:3306/skillpath_ai"
+```
+*Replace `<USERNAME>` and `<PASSWORD>` with your local MySQL credentials.*
+
+### Step B: Run Database Push & Generate Client
+Open your terminal in the workspace root and run the following Prisma commands to push the database schemas and generate the type-safe client mappings:
+```bash
+# Push schema to MySQL instance (creates database tables and relationships)
+npx prisma db push --schema=./backend/prisma/schema.prisma
+
+# Generate type-safe query mappings
+npx prisma generate --schema=./backend/prisma/schema.prisma
+```
+
+### Mock Fallback Mode:
+If you do not have a local MySQL server running immediately, the backend server will **automatically fall back to a safe, in-memory Mock Database** on start. This allows 100% of features (Register, Login, 4-step assessment, score compilation, AI recommendations, streaks, roadmaps, and badge rewards) to be evaluated without any setup!
+
+---
+
+## 2. Local Development Execution
+
+To start both the Express backend and the Next.js frontend concurrently, run:
+
+```bash
+# Run both front-end and back-end in development mode
+npm run dev
+```
+
+* **Frontend Next.js client**: [http://localhost:3000](http://localhost:3000)
+* **Backend Express server**: [http://localhost:5000](http://localhost:5000)
+
+---
+
+## 3. Security Best Practices
+
+SkillPath AI integrates several critical security patterns:
+1. **Password Hashing**: User passwords are encrypted on register and validated on login using **BcryptJS** with `10` salt rounds, protecting against brute-force vector matches.
+2. **Stateless JWT Tokens**: Session authorization is stored in **JSON Web Tokens (JWT)**. The secret key is stored safely on the server environment.
+3. **Role-Based Access Control (RBAC)**: Route endpoint calls check role levels. Only authenticated Student roles can take assessments, Teacher roles can view classrooms, and Admin roles can manage other user permissions.
+4. **CORS Validation**: Cross-Origin Resource Sharing (CORS) is enabled on the Express server to prevent unauthorized domain requests.
+
+---
+
+## 4. Performance Optimizations
+
+1. **Next.js Hydration Prevention**: Recharts utilizes browser-only SVG rendering. To prevent Next.js SSR hydration mismatches, charts are rendered conditionally using client-side `mounted` state hooks.
+2. **Relational Indexing**: Database relation pointers (`userId`, `parentId`, `teacherId`) are configured with native Prisma indexes (`@@index`), accelerating query compilation on database searches.
+3. **Environment Caching**: Session tokens and user details are cached in `localStorage` to prevent duplicate profile query requests on page transitions.
+
+---
+
+## 5. Testing Strategy
+
+### Manual Verification Flow:
+1. **Sign Up**: Go to [http://localhost:3000/auth/register](http://localhost:3000/auth/register) and register as a **Student** (e.g. `test_student@example.com`, password `password`).
+2. **Complete Assessment**: Click "Start Assessment" and answer the 4-step knowledge-based MCQ assessment (career interest preferences are captured separately from evaluated marks).
+3. **Check Recommendations**: Submit the assessment to receive server-calculated marks, grade, six competency scores, career recommendations, salary range, and demand trends.
+4. **Roadmap Tracking**: Tick milestones (Beginner, Intermediate, Advanced) to see them complete and reward XP levels.
+5. **AI Chatbot**: Click the bottom-right chat bubble and send "Which career fits my profile?" to verify the mentor chat responses.
+6. **Teacher Portal**: Register a new user as a **Teacher** (e.g. `teacher@example.com`). Link your student during registration by typing the teacher email in the student link field. View class averages and download detailed PDF report cards.
+
+---
+
+## 6. Production Cloud Deployment
+
+### A. Backend Express API (Railway)
+1. Push the code to a Git repository.
+2. Connect the Git repository to **Railway** (or Render).
+3. Provision a **MySQL Database** service inside your project.
+4. Set the following environment variables in the service settings:
+   * `DATABASE_URL` (Bind it to Railway MySQL URL reference)
+   * `JWT_SECRET` (A strong random secret)
+   * `GEMINI_API_KEY` (Your Google generative AI credentials key)
+5. Set the Start Command to: `npm run build -w backend && npm run start -w backend`.
+
+### B. Frontend Next.js Client (Vercel)
+1. Import your repository into **Vercel**.
+2. In Project Settings, declare:
+   * `NEXT_PUBLIC_API_URL` (Points to the public URL generated by your Railway Express server, e.g. `https://api.example.com/api`).
+3. Deploy. Vercel automatically compiles the Next.js production build.

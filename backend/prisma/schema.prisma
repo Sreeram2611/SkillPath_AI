@@ -1,0 +1,144 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  PARENT
+  ADMIN
+}
+
+model User {
+  id                    String                 @id @default(uuid())
+  name                  String
+  email                 String                 @unique
+  passwordHash          String
+  role                  Role                   @default(STUDENT)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  
+  // Relations
+  studentProfile        StudentProfile?
+  teacherProfile        TeacherProfile?
+  parentProfile         ParentProfile?
+  parentedStudents      StudentProfile[]       @relation("ParentToStudent")
+  teacheredStudents     StudentProfile[]       @relation("TeacherToStudent")
+  assessments           Assessment[]
+  skills                Skill[]
+  careerRecommendations CareerRecommendation[]
+  roadmaps              Roadmap[]
+  achievements          UserAchievement[]
+  streak                Streak?
+  xp                    Int                    @default(0)
+  level                 Int                    @default(1)
+}
+
+model StudentProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentId    String?
+  parent      User?    @relation("ParentToStudent", fields: [parentId], references: [id])
+  classId     String?
+  teacherId   String?
+  teacher     User?    @relation("TeacherToStudent", fields: [teacherId], references: [id])
+
+  @@index([parentId])
+  @@index([teacherId])
+}
+
+model TeacherProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ParentProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Assessment {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      String   // "IN_PROGRESS" | "COMPLETED"
+  answers     Json     // JSON containing assessment answers
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Skill {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String   // "Coding", "Mathematics", "Communication", "Problem Solving", etc.
+  score       Int      // 0 to 100
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model CareerRecommendation {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  careerName      String   // e.g., "AI Engineer"
+  matchPercentage Int      // e.g., 95
+  reason          String   @db.Text // Why it fits
+  requiredSkills  Json     // JSON array of strings e.g. ["Python", "Machine Learning"]
+  futureDemand    String   // High/Medium/Low
+  salaryRange     String   // e.g., "$100k - $150k"
+  educationPath   String   @db.Text
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Roadmap {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String   // e.g. "AI Engineer Growth Roadmap"
+  milestones Json     // JSON representation of milestones: Beginner -> Intermediate -> Advanced -> Career Ready
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Achievement {
+  id          String            @id @default(uuid())
+  title       String            @unique // e.g., "Explorer"
+  description String
+  badgeIcon   String            // URL or Icon identifier
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(uuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  earnedAt      DateTime    @default(now())
+
+  @@index([userId])
+  @@index([achievementId])
+}
+
+model Streak {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  count      Int      @default(0)
+  lastActive DateTime @default(now())
+}
