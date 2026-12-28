@@ -1,6 +1,6 @@
 # Contributing to SkillPath AI
 
-> **Proprietary / Patent Pending Notice:** This repository is **All Rights Reserved** and not open-source software. It is provided for viewing and evaluation purposes only. Unauthorized copying, modification, or redistribution is prohibited—see [LICENSE](LICENSE).
+> **Proprietary Notice:** This repository is **All Rights Reserved** and not open-source software. It is provided for viewing and evaluation purposes only. Unauthorized copying, modification, or redistribution is prohibited—see [LICENSE](LICENSE).
 
 External contributions are accepted **only** with prior written approval from the copyright holder (and, where applicable, written IP assignment / contributor agreement). If you would like to propose a fix or improvement, please contact the owner before opening a pull request or sharing modified copies.
 
