@@ -13,8 +13,6 @@ SkillPath AI is a full-stack TypeScript monorepo that evaluates students across 
 [![Gemini 1.5 Flash](https://img.shields.io/badge/Google%20Gemini-1.5%20Flash-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-red.svg)](LICENSE)
-[![Status: Patent Pending](https://img.shields.io/badge/Status-Patent%20Pending-orange.svg)](LICENSE)
-
 > **Why this project stands out technically:** SkillPath AI deliberately separates **deterministic evaluation** (server-side MCQ scoring, competency math, grade boundaries, skill-gap deltas, anti-farming XP) from **LLM reasoning** (Gemini 1.5 Flash structured-JSON career recommendations and context-injected mentoring), backed by a zero-dependency local fallback so the platform remains functional even when the LLM API or MySQL is unavailable.
 
 ---
@@ -465,9 +463,9 @@ Before deploying publicly, review the hardening checklist in [`SECURITY.md`](SEC
 
 ---
 
-## License & Patent Notice
+## License Notice
 
-**Copyright © 2026 `Sreeram Palani`. All Rights Reserved. Patent Pending.**
+**Copyright © 2026 `Sreeram Palani`. All Rights Reserved.**
 
 This repository is **proprietary and source-available for review and evaluation only**. It is **not** open-source software. Copying, modifying, distributing, sublicensing, creating derivative works, or using this software or any claimed invention commercially without prior express written permission from the copyright holder is strictly prohibited.
 
